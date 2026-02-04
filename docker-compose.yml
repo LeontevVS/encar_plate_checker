@@ -1,0 +1,8 @@
+services:
+  encar_plate_checker:
+    build:
+      context: ./encar_plate_checker
+      dockerfile: ./Dockerfile
+    container_name: encar_plate_checker
+    env_file:
+      - ./encar_plate_checker/.env.local
