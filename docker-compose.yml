@@ -1,8 +1,17 @@
 services:
+  cert_generator:
+    build:
+      context: ./cert_gen
+    volumes:
+      - ./certs:/certs
+
   encar_plate_checker:
     build:
       context: ./encar_plate_checker
-      dockerfile: ./Dockerfile
     container_name: encar_plate_checker
     env_file:
-      - ./encar_plate_checker/.env.local
+      - ./encar_plate_checker/.env
+    volumes:
+      - ./certs:/certs
+    ports:
+      - "8443:8443"
