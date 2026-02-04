@@ -2,4 +2,5 @@ from pydantic import BaseModel
 
 
 class CarInfo(BaseModel):
-    pass
+    plate_number: str
+    ad_links: list[str]
