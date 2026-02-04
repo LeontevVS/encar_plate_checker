@@ -36,6 +36,9 @@ class PlateCheckingTaskProcessor:
         res = ""
         for car_info in cars_info:
             res += f"{car_info.plate_number}\n"
-            for link in car_info.ad_links:
-                res += f"\t{link}\n"
+            for ad in car_info.ads:
+                ad_link_str = ad.ad_link
+                if ad.is_contract:
+                    ad_link_str = "[contract] " + ad_link_str
+                res += f"\t{ad_link_str}\n"
         return res
