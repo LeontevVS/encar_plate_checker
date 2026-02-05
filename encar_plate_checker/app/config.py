@@ -7,6 +7,7 @@ from common.consts import Contours
 
 class TelegramBotConfig(BaseSettings):
     token: str = Field(alias="TELEGRAM_BOT_TOKEN")
+    allowed_tg_usernames: list[str] = Field(alias="ALLOWED_TG_USERNAMES")
 
 
 TELEGRAM_BOT = Bot(token=TelegramBotConfig().token)

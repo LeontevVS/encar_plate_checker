@@ -2,7 +2,6 @@ import asyncio
 import ssl
 
 from aiogram.types import BufferedInputFile
-from aiogram.webhook.aiohttp_server import setup_application
 from aiohttp import web
 
 from common.consts import Contours
