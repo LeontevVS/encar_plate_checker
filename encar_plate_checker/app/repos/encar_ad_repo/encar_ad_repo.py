@@ -31,13 +31,13 @@ class EncarAdRepo:
             f"https://api.encar.com/search/car/list/general?count=true&q=(And.(And.Hidden.N._.CarType.Y._.Simple.keyword({plate_number}).)_.AdType.A.)&sr=%7CModifiedDate%7C0%7C8",
             f"https://api.encar.com/search/car/list/premium?count=true&q=(And.Hidden.N._.CarType.Y._.Simple.keyword({plate_number}).)&sr=%7CModifiedDate%7C0%7C20",
         ]
-        queries_coro = [self._do_search_request(url=url) for url in urls]
         while True:
             try:
+                queries_coro = [self._do_search_request(url=url) for url in urls]
                 results: list[list[EncarAdInfo]] = await asyncio.gather(*queries_coro)
                 return results
             except ProxyAuthError:
-                pass
+                await self._proxy_auth()
 
     async def _do_search_request(self, url: str) -> list[EncarAdInfo]:
         async with aiohttp.ClientSession() as session:
@@ -60,7 +60,7 @@ class EncarAdRepo:
     async def _proxy_auth(self) -> None:
         url_main = "https://www.encar.com"
         async with async_playwright() as session:
-            browser = await session.chromium.launch(headless=False)
+            browser = await session.chromium.launch(headless=True)
             context = await browser.new_context()
             page = await context.new_page()
             await page.goto(url_main)
