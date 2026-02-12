@@ -12,6 +12,8 @@ COPY ./pyproject.toml ./
 RUN poetry export --with-credentials --without-hashes -f requirements.txt --output requirements.txt
 RUN pip install --prefer-binary -r requirements.txt
 
+RUN playwright install
+
 COPY ./app ./
 
 CMD ["python3", "app.py"]
