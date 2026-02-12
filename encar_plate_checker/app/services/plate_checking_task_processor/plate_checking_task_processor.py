@@ -1,3 +1,4 @@
+import asyncio
 from datetime import UTC, datetime
 
 from aiogram.types import Message, BufferedInputFile
@@ -20,10 +21,11 @@ class PlateCheckingTaskProcessor:
         if not plate_numbers:
             await message.answer("invalid data")
             return
-        cars_info = [
-            await self._car_info_getter.get_car_info_by_number(plate_number=plate_number)
-            for plate_number in plate_numbers
-        ]
+        cars_info = []
+        for plate_number in plate_numbers:
+            car_info = await self._car_info_getter.get_car_info_by_number(plate_number=plate_number)
+            cars_info.append(car_info)
+            await asyncio.sleep(1)
         response = await self._get_formated_resp_text(cars_info=cars_info)
         filename = f"ad_links_{int(datetime.now(tz=UTC).timestamp())}.txt"
         file = BufferedInputFile(
