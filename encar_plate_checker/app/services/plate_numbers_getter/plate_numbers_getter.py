@@ -18,7 +18,7 @@ class PlateNumbersGetter:
     async def get_plate_numbers(self, message: Message) -> list[str]:
         content_type = ContentType(message.content_type)
         raw_content = await self._content_getters_map[content_type](message)
-        pattern = re.compile(r'^\d{3}.\d{4}$')
+        pattern = re.compile(r'^\d*.\d{4}$')
         return [line for line in raw_content.splitlines() if pattern.match(line)]
 
     async def _get_content_document(self, message: Message) -> str:
