@@ -13,5 +13,9 @@ class TelegramBotConfig(BaseSettings):
 TELEGRAM_BOT = Bot(token=TelegramBotConfig().token)
 
 
+class ProxiesConfig(BaseSettings):
+    proxies: list[str] = Field(alias="PROXIES")
+
+
 class ContourConfig(BaseSettings):
     contour: Contours = Field(alias="CONTOUR")

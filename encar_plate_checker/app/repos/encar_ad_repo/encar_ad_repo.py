@@ -1,8 +1,11 @@
 import asyncio
+import random
+from urllib.parse import urlparse
 
 import aiohttp
 from playwright.async_api import async_playwright
 
+from config import ProxiesConfig
 from .models import EncarAdInfo
 
 AD_LINK_TEMPLATE = "https://fem.encar.com/cars/detail/{ad_id}"
@@ -13,6 +16,9 @@ class ProxyAuthError(Exception):
 
 
 class EncarAdRepo:
+    def __init__(self, proxies_config: ProxiesConfig) -> None:
+        self._proxies = proxies_config.proxies
+
     async def get_ad_links_by_plate_number(self, plate_number: str) -> list[EncarAdInfo]:
         results = await self._get_search_result(plate_number=plate_number)
         result = []
@@ -32,15 +38,16 @@ class EncarAdRepo:
             f"https://api.encar.com/search/car/list/premium?count=true&q=(And.Hidden.N._.CarType.Y._.Simple.keyword({plate_number}).)&sr=%7CModifiedDate%7C0%7C20",
         ]
         while True:
+            proxy = random.choice(self._proxies)
             try:
-                queries_coro = [self._do_search_request(url=url) for url in urls]
+                queries_coro = [self._do_search_request(url=url, proxy=proxy) for url in urls]
                 results: list[list[EncarAdInfo]] = await asyncio.gather(*queries_coro)
                 return results
             except ProxyAuthError:
-                await self._proxy_auth()
+                await self._proxy_auth(proxy=proxy)
 
-    async def _do_search_request(self, url: str) -> list[EncarAdInfo]:
-        async with aiohttp.ClientSession() as session:
+    async def _do_search_request(self, url: str, proxy: str) -> list[EncarAdInfo]:
+        async with aiohttp.ClientSession(proxy=proxy) as session:
             async with session.get(url) as response:
                 if response.status == 407:
                     raise ProxyAuthError()
@@ -57,10 +64,22 @@ class EncarAdRepo:
             )
         return res
 
-    async def _proxy_auth(self) -> None:
+    def _parse_proxy(self, proxy_url: str) -> dict:
+        parsed = urlparse(proxy_url)
+
+        return {
+            "server": f"{parsed.scheme}://{parsed.hostname}:{parsed.port}",
+            "username": parsed.username,
+            "password": parsed.password,
+        }
+
+    async def _proxy_auth(self, proxy: str) -> None:
         url_main = "https://www.encar.com"
         async with async_playwright() as session:
-            browser = await session.chromium.launch(headless=True)
+            browser = await session.chromium.launch(
+                headless=True,
+                proxy=self._parse_proxy(proxy),
+            )
             context = await browser.new_context()
             page = await context.new_page()
             await page.goto(url_main)
