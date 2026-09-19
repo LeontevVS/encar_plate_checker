@@ -9,9 +9,27 @@ services:
     build:
       context: ./encar_plate_checker
     container_name: encar_plate_checker
+    restart: unless-stopped
     env_file:
       - ./encar_plate_checker/.env
     volumes:
       - ./certs:/certs
     ports:
       - "8443:8443"
+
+  encar_sniper_bot:
+    build:
+      context: ./encar_sniper_bot
+    container_name: encar_sniper_bot
+    restart: unless-stopped
+    volumes:
+      - ./encar_sniper_bot/.data:/data
+
+
+  kb_sniper_bot:
+    build:
+      context: ./kb_sniper_bot
+    container_name: kb_sniper_bot
+    restart: unless-stopped
+    volumes:
+      - ./kb_sniper_bot/.data:/data
